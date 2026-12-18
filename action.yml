@@ -1,0 +1,25 @@
+name: CORSGate API Origin Security Gate
+description: "Audit CORS headers, origin regex bypasses, and credentialed reflection vulnerabilities in CI."
+branding: { icon: shield, color: blue }
+inputs:
+  file:
+    description: Path to a policy file
+    default: cors.json
+  fail-on:
+    description: Lowest blocking severity, or none
+    default: high
+  format:
+    description: Output format
+    default: github
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+    - shell: bash
+      env:
+        POLICY: ${{ inputs.file }}
+        THRESHOLD: ${{ inputs.fail-on }}
+        FORMAT: ${{ inputs.format }}
+      run: node "$GITHUB_ACTION_PATH/src/cli.ts" check "$POLICY" --format "$FORMAT" --fail-on "$THRESHOLD"
